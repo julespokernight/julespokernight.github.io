@@ -405,6 +405,9 @@ function jpnRenderRegistration(data) {
   const status=document.getElementById("registrationStatus");
 
   if(!heading || !button) return;
+  if (!button.dataset.registrationUrl && button.getAttribute("href")) {
+  button.dataset.registrationUrl = button.getAttribute("href");
+  }
 
   if(!active) {
     if(eyebrow) eyebrow.textContent="REGISTRATION CLOSED";
@@ -422,17 +425,37 @@ function jpnRenderRegistration(data) {
   heading.textContent=active.eventNumber+" Registration";
   if(description) description.textContent=active.registrationMessage ||
     "Use the button below to register for "+active.eventNumber+".";
+  if (button.dataset.registrationUrl) {
+  button.setAttribute("href", button.dataset.registrationUrl);
+  }
+  
+button.classList.remove("button-disabled");
+button.removeAttribute("aria-disabled");
   button.textContent="Register for "+active.eventNumber;
+  
   if(status) status.textContent="Only approved players who have not yet registered for this event will appear in the registration form.";
-}
+  }
 
 function jpnReceiveData(data) {
-  if(!data || data.ok!==true) {
+  if (jpnDataRequestTimeout) {
+    window.clearTimeout(jpnDataRequestTimeout);
+    jpnDataRequestTimeout = null;
+  }
+
+  jpnDataRequestInFlight = false;
+
+  if (jpnActiveDataScript) {
+    jpnActiveDataScript.remove();
+    jpnActiveDataScript = null;
+  }
+
+  if (!data || data.ok !== true) {
     jpnShowUnavailable("League data is temporarily unavailable.");
     return;
   }
 
-  window.JPN_PUBLIC_DATA=data;
+  window.JPN_PUBLIC_DATA = data;
+
   jpnRenderLeaderboard(data);
   jpnRenderPlayerStats(data);
   jpnRenderResults(data);
@@ -440,12 +463,13 @@ function jpnReceiveData(data) {
   jpnRenderChampionship(data);
   jpnRenderHome(data);
   jpnRenderRegistration(data);
-  document.querySelectorAll(".api-status").forEach(node=>{
-    node.textContent="Live league data connected.";
+
+  document.querySelectorAll(".api-status").forEach(node => {
+    node.textContent = "Live league data connected.";
   });
 }
 
-window.jpnReceiveData=jpnReceiveData;
+window.jpnReceiveData = jpnReceiveData;
 
 let jpnDataRequestInFlight = false;
 let jpnActiveDataScript = null;
@@ -458,36 +482,17 @@ function jpnLoadPublicData() {
 
   const script = document.createElement("script");
   const separator = JPN_API_URL.includes("?") ? "&" : "?";
-  const callbackName = "jpnDataCallback_" + Date.now();
 
   jpnActiveDataScript = script;
 
-  window[callbackName] = (data) => {
-    delete window[callbackName];
-
-    if (jpnActiveDataScript !== script) return;
-
-    jpnDataRequestInFlight = false;
-    jpnActiveDataScript = null;
-
-    if (jpnDataRequestTimeout) {
-      window.clearTimeout(jpnDataRequestTimeout);
-      jpnDataRequestTimeout = null;
-    }
-
-    script.remove();
-    jpnReceiveData(data);
-  };
-
   script.src = JPN_API_URL + separator +
-    "callback=" + callbackName + "&_=" + Date.now();
+    "callback=jpnReceiveData&_=" + Date.now();
 
   script.async = true;
 
   script.onerror = () => {
     if (jpnActiveDataScript !== script) return;
 
-    delete window[callbackName];
     jpnDataRequestInFlight = false;
     jpnActiveDataScript = null;
     script.remove();
@@ -507,7 +512,6 @@ function jpnLoadPublicData() {
   jpnDataRequestTimeout = window.setTimeout(() => {
     if (jpnActiveDataScript !== script) return;
 
-    delete window[callbackName];
     jpnDataRequestInFlight = false;
     jpnActiveDataScript = null;
     jpnDataRequestTimeout = null;
@@ -515,14 +519,12 @@ function jpnLoadPublicData() {
 
     if (!window.JPN_PUBLIC_DATA) {
       jpnShowUnavailable(
-        "Live league data is taking too long to load. Please try refreshing."
+        "Live league data is taking too long to load. Please refresh."
       );
     }
   }, 10000);
 }
 
-// Initial load
+// Load immediately and refresh every 15 seconds.
 jpnLoadPublicData();
-
-// Refresh every 15 seconds
 window.setInterval(jpnLoadPublicData, 15000);
