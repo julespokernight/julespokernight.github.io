@@ -356,8 +356,30 @@ function jpnRenderChampionship(data) {
   }
 }
 
+function jpnGetOpenActiveEvent(data) {
+  const active = data.activeEvent;
+
+  if (!active) return null;
+
+  const eventKey = String(active.eventNumber || "")
+    .toLowerCase()
+    .replace(/[\s#]/g, "");
+
+  const matchingEvent = (data.events || []).find(event =>
+    String(event.eventNumber || "")
+      .toLowerCase()
+      .replace(/[\s#]/g, "") === eventKey
+  );
+
+  if (!matchingEvent) return null;
+
+  return String(matchingEvent.status || "")
+    .trim()
+    .toLowerCase() === "open" ? active : null;
+}
+
 function jpnRenderHome(data) {
-  const active=data.activeEvent;
+  const active=jpnGetOpenActiveEvent(data);
   const eventCard=document.querySelector(".upcoming-section .event-card");
   if(!eventCard || !active) return;
 
@@ -397,7 +419,7 @@ function jpnRenderHome(data) {
 }
 
 function jpnRenderRegistration(data) {
-  const active=data.activeEvent;
+  const active=jpnGetOpenActiveEvent(data);
   const heading=document.getElementById("registerHeading");
   const eyebrow=document.getElementById("registerEventEyebrow");
   const description=document.getElementById("registerDescription");
