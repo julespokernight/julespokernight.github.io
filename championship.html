@@ -5,7 +5,72 @@
 <title>Championship | Jules Poker Night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"></head><body><header class="site-header">
+<link rel="stylesheet" href="styles.css"><style>
+.projected-payouts {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 20px;
+  border: 1px solid rgba(8,119,209,.4);
+  border-radius: 14px;
+  background: rgba(0,0,0,.18);
+}
+
+.projected-payouts h3 {
+  margin: 0 0 16px;
+  color: #fff;
+  text-align: center;
+  font-family: Montserrat, sans-serif;
+}
+
+.projected-payout-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+}
+
+.projected-payout {
+  padding: 16px 10px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+}
+
+.projected-payout span {
+  display: block;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.projected-payout strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--green);
+  font: 800 1.8rem Montserrat, sans-serif;
+}
+
+.projected-payout-note {
+  margin: 14px auto 0;
+  color: var(--muted);
+  font-size: .8rem;
+  text-align: center;
+}
+
+@media(max-width:560px) {
+  .projected-payout-grid {
+    grid-template-columns: 1fr;
+  }
+  .projected-payout {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 16px;
+  }
+  .projected-payout strong {
+    margin: 0;
+  }
+}
+</style></head><body><header class="site-header">
 <a class="brand" href="index.html"><span class="brand-mark">♠</span><span>Jules Poker Night</span></a>
 <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
 <nav class="main-nav" id="mainNav" aria-label="Main navigation"><a href="index.html">Home</a><a href="leaderboard.html">Leaderboard</a><a href="points-calculator.html">Points Calculator</a><a href="player-stats.html">Player Stats</a><a href="schedule.html">Schedule</a><a href="results.html">Results</a><a href="rules.html">League Rules</a><a href="register.html">Register</a><a href="championship.html" class="active" aria-current="page">Championship</a><a href="history.html">History / Archive</a></nav>
