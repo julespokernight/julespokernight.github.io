@@ -231,6 +231,22 @@ function jpnRenderChampionship(data) {
   );
 
   if(poolTotal) poolTotal.textContent=jpnMoney(netPrizePool);
+  // Calculate projected championship payouts.
+const roundToNearestTwenty = amount =>
+  Math.round(amount / 20) * 20;
+
+const firstPayout = document.getElementById("projectedFirstPayout");
+const secondPayout = document.getElementById("projectedSecondPayout");
+const thirdPayout = document.getElementById("projectedThirdPayout");
+
+if(firstPayout)
+  firstPayout.textContent = jpnMoney(roundToNearestTwenty(netPrizePool * 0.60));
+
+if(secondPayout)
+  secondPayout.textContent = jpnMoney(roundToNearestTwenty(netPrizePool * 0.30));
+
+if(thirdPayout)
+  thirdPayout.textContent = jpnMoney(roundToNearestTwenty(netPrizePool * 0.10));
   if(contributionTotal) contributionTotal.textContent=jpnMoney(fund.entryContributions);
   if(rebuyTotal) rebuyTotal.textContent=jpnMoney(fund.rebuyContributions);
   if(adjustmentTotal) adjustmentTotal.textContent="−"+jpnMoney(braceletCost);
