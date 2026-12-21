@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="Practice Jules Poker Night regular-season league points with the public points calculator.">
+<title>Points Calculator | Jules Poker Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">♠</span><span>Jules Poker Night</span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="points-calculator.html" class="active" aria-current="page">Points Calculator</a>
+    <a href="player-stats.html">Player Stats</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="results.html">Results</a>
+    <a href="rules.html">League Rules</a>
+    <a href="register.html">Register</a>
+    <a href="championship.html">Championship</a>
+    <a href="history.html">History / Archive</a>
+  </nav>
+</header>
+<main>
+  <section class="page-hero">
+    <p class="eyebrow">TRY YOUR NUMBERS</p>
+    <h1>Points Calculator</h1>
+    <p>Estimate the Jules Poker Night points for a regular-season tournament finish.</p>
+  </section>
+
+  <section class="section content-section points-calculator-section">
+    <div class="points-calculator-card">
+      <div class="points-calculator-intro">
+        <p class="eyebrow">REGULAR-SEASON SCORING</p>
+        <h2>Calculate Your Potential Points</h2>
+        <p>Try different finishes and rebuy counts to see how your estimated points can change.</p>
+      </div>
+
+      <div class="points-fixed-cost">
+        <span>Regular tournament buy-in</span>
+        <strong>$20.00</strong>
+      </div>
+
+      <form id="pointsCalculatorForm" class="points-calculator-form" novalidate>
+        <div class="points-field">
+          <label for="calcPlayers">Total players in the tournament</label>
+          <input id="calcPlayers" name="players" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="For example, 18" required>
+          <small>Count each player once. Rebuys do not increase the player count.</small>
+        </div>
+
+        <div class="points-field">
+          <label for="calcRebuys">Your rebuys</label>
+          <select id="calcRebuys" name="rebuys">
+            <option value="0">0 rebuys — $20 total expense</option>
+            <option value="1">1 rebuy — $40 total expense</option>
+            <option value="2">2 rebuys — $60 total expense</option>
+          </select>
+          <small>Each rebuy is $20. Maximum two per regular-season event.</small>
+        </div>
+
+        <div class="points-field">
+          <label for="calcFinish">Your finishing position</label>
+          <input id="calcFinish" name="finish" type="number" min="1" step="1" inputmode="numeric" placeholder="For example, 1 for first place" required>
+          <small>Enter a finish from 1 through the total number of players.</small>
+        </div>
+
+        <div class="points-expense-row">
+          <span>Your tournament expense for points</span>
+          <strong id="calcExpense">$20.00</strong>
+        </div>
+
+        <button class="button button-primary points-calculate-button" type="submit">Calculate Points</button>
+
+        <div class="points-result" aria-live="polite" aria-atomic="true">
+          <span class="points-result-label">Estimated league points</span>
+          <strong id="calcPoints">—</strong>
+          <p id="calcStatus">Enter your tournament details and calculate.</p>
+        </div>
+      </form>
+
+      <div class="points-calculator-notes">
+        <h3>How points are calculated</h3>
+        <p>The official scoring formula uses the $20 tournament buy-in plus $20 for each rebuy as the player's tournament expense.</p>
+        <p>The mandatory $10 championship contribution is not included in the points calculation. This tool is for practice only; it does not save results or change the official leaderboard.</p>
+        <div class="points-formula">Points = √(((Players × $20) × ($20 ÷ Player Expense)) ÷ (Finish + 1))</div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-brand"><span class="brand-mark">♠</span> JULES POKER NIGHT</div>
+  <p>Good friends. Great poker. Friendly competition.</p>
+  <small>© <span id="year"></span> Jules Poker Night</small>
+</footer>
+<script src="app.js?v=points-calc-1"></script>
+<script>
+(function(){
+  const form=document.getElementById("pointsCalculatorForm");
+  const playersEl=document.getElementById("calcPlayers");
+  const rebuysEl=document.getElementById("calcRebuys");
+  const finishEl=document.getElementById("calcFinish");
+  const expenseEl=document.getElementById("calcExpense");
+  const pointsEl=document.getElementById("calcPoints");
+  const statusEl=document.getElementById("calcStatus");
+
+  function playerExpense(){
+    return 20+(Number(rebuysEl.value)*20);
+  }
+
+  function resetResult(message){
+    pointsEl.textContent="—";
+    statusEl.textContent=message;
+  }
+
+  function updateExpense(){
+    expenseEl.textContent=playerExpense().toLocaleString("en-US",{
+      style:"currency",currency:"USD",minimumFractionDigits:2
+    });
+  }
+
+  function calculate(event){
+    if(event) event.preventDefault();
+
+    const players=Number(playersEl.value);
+    const rebuys=Number(rebuysEl.value);
+    const finish=Number(finishEl.value);
+    updateExpense();
+
+    if(!playersEl.value || !finishEl.value ||
+       !Number.isInteger(players) || players<1 || players>1000 ||
+       !Number.isInteger(rebuys) || rebuys<0 || rebuys>2 ||
+       !Number.isInteger(finish) || finish<1 || finish>players){
+      resetResult("Check your entries. Players must be at least 1, and finish must be between 1 and total players.");
+      return;
+    }
+
+    const expense=playerExpense();
+    // Matches the official HPTM-import points calculation.
+    const points=Math.sqrt(
+      ((players*20)*(20/expense))/(finish+1)
+    );
+
+    if(!Number.isFinite(points)){
+      resetResult("The values entered could not be calculated. Please check them.");
+      return;
+    }
+
+    pointsEl.textContent=points.toFixed(2);
+    statusEl.textContent="Estimated points calculated successfully. This is not an official result.";
+  }
+
+  form.addEventListener("submit",calculate);
+  rebuysEl.addEventListener("change",function(){
+    updateExpense();
+    resetResult("Rebuy count changed. Calculate again to update your points.");
+  });
+  playersEl.addEventListener("input",function(){
+    if(pointsEl.textContent!=="—") resetResult("Tournament details changed. Calculate again.");
+  });
+  finishEl.addEventListener("input",function(){
+    if(pointsEl.textContent!=="—") resetResult("Tournament details changed. Calculate again.");
+  });
+  updateExpense();
+})();
+</script>
+</body>
+</html>

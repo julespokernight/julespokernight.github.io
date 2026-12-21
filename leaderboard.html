@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820"><meta name="description" content="Current Jules Poker Night season leaderboard and league points.">
+<title>Leaderboard | Jules Poker Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body><header class="site-header">
+<a class="brand" href="index.html"><span class="brand-mark">♠</span><span>Jules Poker Night</span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+<nav class="main-nav" id="mainNav" aria-label="Main navigation"><a href="index.html">Home</a><a href="leaderboard.html" class="active" aria-current="page">Leaderboard</a><a href="points-calculator.html">Points Calculator</a><a href="player-stats.html">Player Stats</a><a href="schedule.html">Schedule</a><a href="results.html">Results</a><a href="rules.html">League Rules</a><a href="register.html">Register</a><a href="championship.html">Championship</a><a href="history.html">History / Archive</a></nav>
+</header><main>
+<section class="page-hero"><p class="eyebrow">CURRENT SEASON</p><h1>Leaderboard</h1><p>Follow the race for the Jules Poker Night championship.</p></section>
+<section class="section content-section"><div class="section-heading"><p class="eyebrow">SEASON RANKINGS</p><h2>Player Standings</h2></div>
+<div class="empty-state" id="leaderboardPlaceholder"><span>🏆</span><h3>Loading leaderboard</h3><p>Current season rankings will appear here when the league data loads.</p></div><p class="api-status">Connecting to live league data…</p>
+<div class="info-strip"><strong>Points system</strong><span>The established Jules Poker Night points formula will be retained when the spreadsheet connection is added.</span></div></section>
+</main><footer class="site-footer"><div class="footer-brand"><span class="brand-mark">♠</span> JULES POKER NIGHT</div><p>Good friends. Great poker. Friendly competition.</p><small>© <span id="year"></span> Jules Poker Night</small></footer><script src="app.js"></script></body></html>
