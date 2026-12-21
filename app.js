@@ -447,20 +447,82 @@ function jpnReceiveData(data) {
 
 window.jpnReceiveData=jpnReceiveData;
 
-(function loadJpnPublicData() {
-  const script=document.createElement("script");
-  const separator=JPN_API_URL.includes("?")?"&":"?";
-  script.src=JPN_API_URL+separator+
-    "callback=jpnReceiveData&_="+Date.now();
-  script.async=true;
-  script.onerror=()=>{
-    jpnShowUnavailable("Live league data could not be loaded. Please try refreshing.");
+let jpnDataRequestInFlight = false;
+let jpnActiveDataScript = null;
+let jpnDataRequestTimeout = null;
+
+function jpnLoadPublicData() {
+  if (jpnDataRequestInFlight) return;
+
+  jpnDataRequestInFlight = true;
+
+  const script = document.createElement("script");
+  const separator = JPN_API_URL.includes("?") ? "&" : "?";
+  const callbackName = "jpnDataCallback_" + Date.now();
+
+  jpnActiveDataScript = script;
+
+  window[callbackName] = (data) => {
+    delete window[callbackName];
+
+    if (jpnActiveDataScript !== script) return;
+
+    jpnDataRequestInFlight = false;
+    jpnActiveDataScript = null;
+
+    if (jpnDataRequestTimeout) {
+      window.clearTimeout(jpnDataRequestTimeout);
+      jpnDataRequestTimeout = null;
+    }
+
+    script.remove();
+    jpnReceiveData(data);
   };
+
+  script.src = JPN_API_URL + separator +
+    "callback=" + callbackName + "&_=" + Date.now();
+
+  script.async = true;
+
+  script.onerror = () => {
+    if (jpnActiveDataScript !== script) return;
+
+    delete window[callbackName];
+    jpnDataRequestInFlight = false;
+    jpnActiveDataScript = null;
+    script.remove();
+
+    if (jpnDataRequestTimeout) {
+      window.clearTimeout(jpnDataRequestTimeout);
+      jpnDataRequestTimeout = null;
+    }
+
+    jpnShowUnavailable(
+      "Live league data could not be loaded. Please try refreshing."
+    );
+  };
+
   document.head.appendChild(script);
 
-  window.setTimeout(()=>{
-    if(!window.JPN_PUBLIC_DATA) {
-      jpnShowUnavailable("Connecting to live league data… If this message remains, the Apps Script deployment may need updating.");
+  jpnDataRequestTimeout = window.setTimeout(() => {
+    if (jpnActiveDataScript !== script) return;
+
+    delete window[callbackName];
+    jpnDataRequestInFlight = false;
+    jpnActiveDataScript = null;
+    jpnDataRequestTimeout = null;
+    script.remove();
+
+    if (!window.JPN_PUBLIC_DATA) {
+      jpnShowUnavailable(
+        "Live league data is taking too long to load. Please try refreshing."
+      );
     }
-  },10000);
-})();
+  }, 10000);
+}
+
+// Initial load
+jpnLoadPublicData();
+
+// Refresh every 15 seconds
+window.setInterval(jpnLoadPublicData, 15000);
