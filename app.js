@@ -395,43 +395,78 @@ function jpnGetOpenActiveEvent(data) {
 }
 
 function jpnRenderHome(data) {
-  const active=jpnGetOpenActiveEvent(data);
-  const eventCard=document.querySelector(".upcoming-section .event-card");
-  if(!eventCard || !active) return;
+  const active = jpnGetOpenActiveEvent(data);
+  const eventCard = document.querySelector(".upcoming-section .event-card");
+
+  if (!eventCard) return;
+
+  const button = eventCard.querySelector("#homeRegisterButton");
+
+  // Keep registration disabled unless the event is confirmed Open.
+  if (!active) {
+    if (button) {
+      button.removeAttribute("href");
+      button.classList.add("button-disabled");
+      button.setAttribute("aria-disabled", "true");
+      button.textContent = "Registration Closed";
+    }
+    return;
+  }
 
   const isChampionship =
-    String(active.eventNumber||"").toLowerCase()==="championship";
+    String(active.eventNumber || "").toLowerCase() === "championship";
 
-  const dateNode=eventCard.querySelector(".event-date");
-  if(dateNode) dateNode.textContent=jpnDate(active.date).toUpperCase();
+  const dateNode = eventCard.querySelector(".event-date");
+  if (dateNode) {
+    dateNode.textContent = jpnDate(active.date).toUpperCase();
+  }
 
-  const topline=eventCard.querySelector(".event-topline");
-  if(topline) {
-    const label=topline.childNodes;
-    if(label.length>1) {
-      label[1].textContent=isChampionship
+  const topline = eventCard.querySelector(".event-topline");
+  if (topline) {
+    const label = topline.childNodes;
+    if (label.length > 1) {
+      label[1].textContent = isChampionship
         ? " CHAMPIONSHIP EVENT "
         : " REGULAR SEASON EVENT ";
     }
   }
 
-  const chipStat=Array.from(eventCard.querySelectorAll(".event-stat"))
-    .find(stat=>(stat.querySelector("span")?.textContent||"")
-      .toLowerCase().includes("starting chips"));
+  const chipStat = Array.from(eventCard.querySelectorAll(".event-stat"))
+    .find(stat =>
+      (stat.querySelector("span")?.textContent || "")
+        .toLowerCase().includes("starting chips")
+    );
 
-  if(chipStat) {
-    const value=chipStat.querySelector("strong");
-    const label=chipStat.querySelector("span");
-    if(value) value.textContent=jpnStartingChips(active.eventNumber);
-    if(label) label.textContent=isChampionship
-      ? "Starting chips · Championship Night"
-      : "Starting chips · regular-season event";
+  if (chipStat) {
+    const value = chipStat.querySelector("strong");
+    const label = chipStat.querySelector("span");
+
+    if (value) {
+      value.textContent = jpnStartingChips(active.eventNumber);
+    }
+
+    if (label) {
+      label.textContent = isChampionship
+        ? "Starting chips · Championship Night"
+        : "Starting chips · regular-season event";
+    }
   }
 
-  const note=eventCard.querySelector(".event-note");
-  if(note && active.registrationMessage) note.textContent=active.registrationMessage;
-  const button=eventCard.querySelector("a.button");
-  if(button) button.textContent="Register for "+active.eventNumber;
+  const note = eventCard.querySelector(".event-note");
+  if (note && active.registrationMessage) {
+    note.textContent = active.registrationMessage;
+  }
+
+  // Enable direct registration only after confirming the event is Open.
+  if (button) {
+    if (button.dataset.registrationUrl) {
+      button.setAttribute("href", button.dataset.registrationUrl);
+    }
+
+    button.classList.remove("button-disabled");
+    button.removeAttribute("aria-disabled");
+    button.textContent = "Register for " + active.eventNumber;
+  }
 }
 
 function jpnRenderRegistration(data) {
